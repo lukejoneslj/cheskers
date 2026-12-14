@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shardwing flexi dragon</title>
+<meta name="claude:search" content="A 3D-printable articulated crystal dragon with a live 3D preview that wiggles its print-in-place joints. Spin and zoom the faceted dragon, see it on a print bed, and download the STL file. Includes plain-language print settings and what to do after printing. Also called a flexi dragon, fidget dragon or print-in-place dragon.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef2f2,#0b1012);--ink:light-dark(#10171a,#e6eef0);--mute:light-dark(#4b5a5f,#9fb0b5);--card:light-dark(#ffffff,#141c1f);--line:light-dark(#d5dee0,#243136);--acc:#ff5f4a;--teal:#22c3b0;--vio:#8b63f0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Chakra Petch",Barlow,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700}
+h2{font-size:26px;font-weight:700;margin-bottom:14px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header{padding:22px 0 16px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between}
+header p{margin:6px 0 0;color:var(--mute);max-width:60ch}
+.btn{font:600 17px Barlow,sans-serif;min-height:48px;padding:0 22px;border-radius:10px;border:0;background:var(--acc);color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:10px}
+.btn:hover{filter:brightness(1.08)}.btn:focus-visible,.tog:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.btn[disabled]{opacity:.6;cursor:default}
+#msg{font-size:14px;color:var(--mute);margin-top:6px;min-height:20px}
+.stage{position:relative;height:min(66vh,640px);min-height:380px;background:#0a0f12;border-radius:16px;overflow:hidden}
+#cv{width:100%;height:100%;display:block;touch-action:none}
+.hud{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tog{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #3a4a50;background:#121b1fcc;color:#e6eef0;cursor:pointer}
+.tog[aria-pressed=true]{background:#e6eef0;color:#0b1012;border-color:#e6eef0}
+.hint{color:#9fb0b5;font-size:14px;margin-left:auto}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#9fb0b5;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat .big{font-size:30px}.stat span{color:var(--mute);font-size:14px}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;padding:28px 0 48px}
+.set{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);border-top:1px solid var(--line)}
+.set div{padding:10px 0;border-bottom:1px solid var(--line)}
+.set div:nth-child(odd){color:var(--mute)}
+.set b{font-weight:600}.warn{color:var(--acc);font-weight:600}
+ol{margin:0;padding-left:1.3em}ol li{margin-bottom:10px}
+.note{margin-top:18px;padding:14px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:15px}
+@media(max-width:820px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr)}.hint{display:none}}
+@media(prefers-reduced-motion:reduce){.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Shardwing flexi dragon</h1>
+    <p>A faceted crystal dragon that prints in one go, already linked together. Snap it off the bed and every joint wiggles.</p>
+  </div>
+  <div>
+    <button class="btn" id="dl" type="button">Download STL file</button>
+    <div id="msg" aria-live="polite"></div>
+  </div>
+</header>
+
+<div class="stage">
+  <canvas id="cv" aria-label="3D preview of the articulated crystal dragon"></canvas>
+  <div id="load">Loading the dragon…</div>
+  <div class="hud">
+    <button class="tog" id="wig" type="button" aria-pressed="true">Wiggle</button>
+    <button class="tog" id="bed" type="button" aria-pressed="false">Show 220 mm print bed</button>
+    <button class="tog" id="rst" type="button">Reset view</button>
+    <span class="hint">Drag to spin · scroll or pinch to zoom</span>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="big">21 × 17.5 cm</div><span>Footprint, 2.2 cm tall</span></div>
+  <div class="stat"><div class="big">20 pieces</div><span>Printed already linked, 19 joints</span></div>
+  <div class="stat"><div class="big">No supports</div><span>No overhang steeper than 45°</span></div>
+  <div class="stat"><div class="big">~55 g PLA</div><span>About 4–6 hours, rough estimate</span></div>
+</div>
+
+<div class="cols">
+  <section>
+    <h2>Slicer settings</h2>
+    <div class="set">
+      <div>Supports</div><div><b class="warn">OFF.</b> Supports would glue the joints solid.</div>
+      <div>Brim</div><div><b class="warn">OFF.</b> A brim fills the gaps between pieces. A skirt is fine.</div>
+      <div>Scale and rotation</div><div><b>Leave at 100%, flat side down.</b> Shrinking it tightens the joints.</div>
+      <div>Material</div><div>PLA. Silk or multicolour silk PLA gives the crystal shimmer.</div>
+      <div>Nozzle and layers</div><div>0.4 mm nozzle, 0.2 mm layers (the default “standard” profile).</div>
+      <div>Walls and infill</div><div>3 walls, 15% infill.</div>
+      <div>Bed size</div><div>At least 215 × 180 mm: Ender 3, Prusa MK3/MK4, Bambu A1, P1 and X1 all fit.</div>
+    </div>
+  </section>
+  <section>
+    <h2>After it prints</h2>
+    <ol>
+      <li>Let the bed cool, then lift the whole dragon off in one piece.</li>
+      <li>Hold the body and gently twist each segment side to side until it moves freely. Some joints feel stiff at first; that's normal.</li>
+      <li>Swing each wing forward and back to free the shoulder joints.</li>
+      <li>Done. The tail and neck curl, the wings swing forward, and it's a fidget toy.</li>
+    </ol>
+    <div class="note">If a joint won't budge, the first layer was squished too flat. Re-level the bed or turn on “elephant foot compensation” (around 0.15 mm) and print again. Every joint has a 0.45 mm air gap, and each 0.2 mm layer was checked so no two pieces touch.</div>
+  </section>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>
+{
+const cv = document.getElementById('cv'), load = document.getElementById('load');
+const msg = document.getElementById('msg'), dl = document.getElementById('dl');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.95;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0a0f12);
+try { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new THREE.RoomEnvironment(), 0.04).texture; } catch (e) {}
+const cam = new THREE.PerspectiveCamera(35, 1, 1, 3000);
+const ctr = new THREE.OrbitControls(cam, cv);
+ctr.enableDamping = true; ctr.maxPolarAngle = Math.PI * 0.49; ctr.minDistance = 80; ctr.maxDistance = 900;
+scene.add(new THREE.HemisphereLight(0xcfe8ff, 0x1a1020, 0.35));
+const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(-120, 260, 160); scene.add(key);
+const rim = new THREE.DirectionalLight(0x9a7bff, 1.1); rim.position.set(200, 80, -220); scene.add(rim);
+
+const world = new THREE.Group(); world.rotation.x = -Math.PI / 2; scene.add(world);
+// print bed (220 x 220)
+const bed = new THREE.Group();
+const plate = new THREE.Mesh(new THREE.BoxGeometry(220, 220, 1.5), new THREE.MeshStandardMaterial({color: new THREE.Color(0x1d262a).convertSRGBToLinear(), roughness: .9}));
+plate.position.z = -0.8; bed.add(plate);
+const grid = new THREE.GridHelper(220, 11, 0x3b4a50, 0x2a363b); grid.rotation.x = Math.PI / 2; grid.position.z = 0.05; bed.add(grid);
+bed.visible = false; world.add(bed);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(170, 64), new THREE.MeshBasicMaterial({color: new THREE.Color(0x121b1f).convertSRGBToLinear()}));
+floor.position.z = -0.3; world.add(floor);
+
+const pal = [0x2fd3c0, 0x36b6e6, 0x4f8ff0, 0x6f73f2, 0x8b63f0, 0xa85ae6];
+function colAt(t) { t = Math.min(.999, Math.max(0, t)) * (pal.length - 1); const i = Math.floor(t); return new THREE.Color(pal[i]).lerp(new THREE.Color(pal[i + 1]), t - i).convertSRGBToLinear(); }
+
+const groups = {}, anim = {};
+let partsMeta = null, partsBuf = null;
+let ready = false;
+function setView() {
+  cam.position.set(-40, 230, 250); ctr.target.set(0, 0, 0); ctr.update();
+}
+function resize() {
+  const w = cv.clientWidth, h = cv.clientHeight;
+  renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+}
+const ro = new ResizeObserver(resize); ro.observe(cv);
+
+async function fetchBytes(url, label) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(url + ' ' + r.status);
+  const total = +r.headers.get('Content-Length') || 0;
+  const rd = r.body.getReader(); const chunks = []; let got = 0;
+  for (;;) {
+    const {done, value} = await rd.read(); if (done) break;
+    chunks.push(value); got += value.length;
+    load.textContent = label + ' ' + (got / 1048576).toFixed(1) + (total ? ' of ' + (total / 1048576).toFixed(1) : '') + ' MB';
+  }
+  const out = new Uint8Array(got); let o = 0; for (const c of chunks) { out.set(c, o); o += c.length; }
+  return out.buffer;
+}
+
+(async () => {
+  try {
+    const meta = JSON.parse(new TextDecoder().decode(await fetchBytes('dragon-data.json', 'Loading the dragon…')));
+    const bin = atob(meta.data); const u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const buf = u8.buffer; partsMeta = meta.parts; partsBuf = buf;
+    const spineNames = meta.parts.map(p => p.name).filter(n => !n.startsWith('wing'));
+    for (const p of meta.parts) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buf, p.vo, p.vc * 3), 3));
+      g.setIndex(new THREE.BufferAttribute(new Uint32Array(buf, p.io, p.ic), 1));
+      const geo = g.toNonIndexed(); geo.computeVertexNormals();
+      const t = p.name.startsWith('wing') ? 0.62 : spineNames.indexOf(p.name) / (spineNames.length - 1);
+      const mat = new THREE.MeshStandardMaterial({color: colAt(t), metalness: .25, roughness: .3, flatShading: true, envMapIntensity: .55});
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(-p.pivot[0], -p.pivot[1], 0);
+      const grp = new THREE.Group(); grp.add(mesh); grp.userData = p;
+      groups[p.name] = grp;
+    }
+    for (const p of meta.parts) {
+      const grp = groups[p.name];
+      if (p.parent) { const pp = groups[p.parent].userData.pivot; grp.position.set(p.pivot[0] - pp[0], p.pivot[1] - pp[1], 0); groups[p.parent].add(grp); }
+      else { grp.position.set(p.pivot[0], p.pivot[1], 0); world.add(grp); }
+    }
+    Object.assign(anim, meta.anim);
+    load.remove(); ready = true;
+  } catch (e) {
+    load.textContent = 'The 3D preview could not load here. The STL download still works.';
+  }
+})();
+
+let wig = !reduce, t0 = performance.now(), phase = 0;
+const wb = document.getElementById('wig'); wb.setAttribute('aria-pressed', String(wig));
+wb.addEventListener('click', () => { wig = !wig; wb.setAttribute('aria-pressed', String(wig)); });
+const bb = document.getElementById('bed');
+bb.addEventListener('click', () => { bed.visible = !bed.visible; floor.visible = !bed.visible; bb.setAttribute('aria-pressed', String(bed.visible)); });
+document.getElementById('rst').addEventListener('click', setView);
+setView(); resize();
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (ready) {
+    if (wig) phase += dt / 3.2;
+    for (const n in anim) {
+      const a = anim[n]; let s = Math.sin(2 * Math.PI * phase - a.p);
+      if (a.o) s = -(1 + s) / 2;
+      groups[n].rotation.z = THREE.MathUtils.degToRad(a.a * a.m * s);
+    }
+  }
+  ctr.update(); renderer.render(scene, cam);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// build a binary STL (all pieces, rest pose) from the same geometry the preview shows
+function makeStl(meta, buf) {
+  let n = 0; for (const p of meta) n += p.ic / 3;
+  const out = new ArrayBuffer(84 + n * 50), dv = new DataView(out);
+  const head = 'Shardwing flexi dragon - print in place, no supports, no brim';
+  for (let i = 0; i < 80; i++) dv.setUint8(i, i < head.length ? head.charCodeAt(i) : 32);
+  dv.setUint32(80, n, true);
+  let o = 84;
+  for (const p of meta) {
+    const V = new Float32Array(buf, p.vo, p.vc * 3), I = new Uint32Array(buf, p.io, p.ic);
+    for (let t = 0; t < p.ic; t += 3) {
+      const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3;
+      const ux = V[b] - V[a], uy = V[b + 1] - V[a + 1], uz = V[b + 2] - V[a + 2];
+      const vx = V[c] - V[a], vy = V[c + 1] - V[a + 1], vz = V[c + 2] - V[a + 2];
+      let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      const l = Math.hypot(nx, ny, nz) || 1;
+      dv.setFloat32(o, nx / l, true); dv.setFloat32(o + 4, ny / l, true); dv.setFloat32(o + 8, nz / l, true); o += 12;
+      for (const k of [a, b, c]) { dv.setFloat32(o, V[k], true); dv.setFloat32(o + 4, V[k + 1], true); dv.setFloat32(o + 8, V[k + 2], true); o += 12; }
+      dv.setUint16(o, 0, true); o += 2;
+    }
+  }
+  return new Blob([out]);
+}
+window.__makeStl = () => makeStl(partsMeta, partsBuf);
+
+// download
+let dlCap = null;
+const capP = (window.claude && window.claude.use) ? window.claude.use('downloads') : Promise.resolve(null);
+capP.then(d => { dlCap = d; }).catch(() => {});
+dl.addEventListener('click', async () => {
+  msg.textContent = '';
+  if (!dlCap) { msg.textContent = 'Downloads aren’t available in this view. Open the page in claude.ai, or use the file Claude sent in chat.'; return; }
+  dl.disabled = true; msg.textContent = 'Preparing file…';
+  try {
+    if (!partsBuf) throw {code: 'notready'};
+    const blob = makeStl(partsMeta, partsBuf);
+    await dlCap.save({filename: 'shardwing-flexi-dragon.stl', data: blob});
+    msg.textContent = 'Saved. Open it in your slicer.';
+  } catch (e) {
+    const c = e && e.code;
+    msg.textContent = c === 'notready' ? 'Still loading. Try again in a moment.' : c === 'declined' ? 'Download cancelled.' : c === 'rate_limited' ? 'One moment, then try again.' : c === 'host_unavailable' ? 'This app can’t save files. Open the page in a browser on a computer.' : 'Couldn’t save the file here. Use the file Claude sent in chat.';
+  } finally { dl.disabled = false; }
+});
+}
+</script>
+</body>
+</html>
